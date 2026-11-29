@@ -683,7 +683,14 @@ export function TableCard({ id, data, selected }: NodeProps<CardNode>) {
           </button>
           <Popover open={formatCol !== null && formatCol < cols} onOpenChange={o => !o && setFormatCol(null)}>
             <PopoverAnchor virtualRef={{ current: { getBoundingClientRect: () => headingOf(formatCol ?? 0)?.getBoundingClientRect() ?? new DOMRect() } }} />
-            <PopoverContent align="start" className="w-72" onOpenAutoFocus={e => e.preventDefault()}>
+            {/* it opens without the cursor, so the menu that opened it handing the cursor back to the card is no reason
+                to close (the cursor going anywhere else is) */}
+            <PopoverContent
+              align="start"
+              className="w-72"
+              onOpenAutoFocus={e => e.preventDefault()}
+              onFocusOutside={e => (e.target as HTMLElement | null)?.contains?.(grid.current) && e.preventDefault()}
+            >
               {formatCol !== null && (
                 <ColumnPanel
                   key={formatCol}
